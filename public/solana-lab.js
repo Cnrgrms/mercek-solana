@@ -262,7 +262,7 @@
   const metric=(key,value)=>`<div><dt>${w(key)}</dt><dd>${h(value)}</dd></div>`;
   const controlled=(id,text,style='')=>`<button class="btn ${style}" type="button" data-lab-action="${id}">${w(text)}</button>`;
   const panels=()=>`<div class="solana-lab" lang="${labLang()}">
-    <div class="lab-demo-banner" role="status"><strong>${w(state.demo?'demoTitle':'liveTitle')}</strong><p>${w(state.demo?'demoText':'liveText')}</p><div class="lab-actions"><button class="btn" data-lab-action="mode">${w(state.demo?'goLive':'demoOn')}</button><button class="btn" data-lab-action="guide">Nasıl kullanılır?</button></div></div>
+    <div class="lab-demo-banner" role="status"><strong>${w(state.demo?'demoTitle':'liveTitle')}</strong><p>${w(state.demo?'demoText':'liveText')}</p><div class="lab-actions"><button class="btn" data-lab-action="mode">${w(state.demo?'goLive':'demoOn')}</button><button class="btn" data-lab-action="guide">${tourPack().how}</button></div></div>
     <header class="lab-hero">
       <div><p class="eyebrow">${w('kicker')}</p><h1>${w('title')}</h1><p class="lab-tagline">Look Beyond the Price.</p><p>${w('lead')}</p>${canCompare()?'<div class="lab-actions">'+controlled('compare-live','compareLive','primary')+'</div>':''}</div>
       <div class="lab-network"><label for="lab-network">${w('status')}</label>
@@ -1041,37 +1041,40 @@
       }
     });
   }
+  /* Route and target of each step. Titles and bodies come from tour-i18n.js in the active language. */
   const guideSteps=[
-    ['home','#desktopnav [onclick="navigate(\'home\')"], #bottomnav [onclick="navigate(\'home\')"]','Keşfet ile başla','Keşfet, kripto varlıkları bulduğun başlangıç ekranıdır. Buradan coin seçebilir, fiyatlarını inceleyebilir ve karnelerine ulaşabilirsin.'],
-    ['home','.intro','Bu ekranda ne görüyorsun?','Piyasa listesi varlıkları ve mevcut fiyat verilerini gösterir. Kaynağın güncel, önbellekten veya örnek olup olmadığına ilişkin uyarıları da bu ekranda görürsün.'],
-    ['home','#searchinput','Aradığın coini bul','Bu alana coin adı veya sembolü yazınca liste süzülür. Aramayı temizlediğinde tüm sonuçlar geri gelir.'],
-    ['home','.searchrow>.btn','Verileri yenile','Yenile, piyasa kaynağından güncel veri ister. Kaynağın istek limiti varsa ekranda bekleme veya hata bilgisi görünür.'],
-    ['home','.filters','Listeyi daralt','Tümü filtreyi temizler. Coin Ekosistemleri ağ seçimini açar. Takip ettiklerim, yıldızla kaydettiğin varlıkları gösterir.'],
-    ['home','#rows','Coin karnesini aç','Bir coin satırına dokunarak ayrıntılarını açarsın. Yıldız düğmesi coini takip listene ekler veya oradan çıkarır.'],
-    ['home','.home-catalog-more .btn','Daha fazla varlığı gör','Ana sayfada ilk on varlık görünür. Daha fazla göster, arama yapabileceğin tüm coinler sayfasını açar.'],
-    ['detail','.detailtitle','Seçtiğin coinin karnesi','Bu ekran seçilen varlığın fiyatını ve piyasa bilgilerini gösterir. Piyasa değeri ve hacim, fiyatı birlikte yorumlamana yardımcı olur.'],
-    ['detail','.tabs','Coin içindeki bölümler','Sekmeler coin bilgileri, eğitim notları ve veri kaynakları arasında geçiş yapar. Borsalar, varlığın işlem gördüğü kaynak piyasaları gösterir. Dönem düğmeleri grafiğin zaman aralığını değiştirir.'],
-    ['watch','[onclick="navigate(\'watch\')"]','Takip listem','Yıldızladığın coinleri topluca burada bulursun. Yıldızı kaldırdığında coin bu listeden çıkar. Henüz varlık eklemediysen liste boş görünür.'],
-    ['compare','[onclick="navigate(\'compare\')"]','Karşılaştır','İki varlığın fiyat, piyasa değeri ve hacmini aynı ekranda incelemek için bu sekmeyi açarsın.'],
-    ['compare','.compare-catalog-pickers','İki varlığı seç','Her seçim kutusunda isim veya sembolle arama yap. Listeden bir varlık seçtiğinde alttaki karşılaştırma tablosu güncellenir. Eksik değerler ayrıca belirtilir.'],
-    ['learn','[onclick="navigate(\'learn\')"]','Öğrenme Merkezi','Kripto kavramlarını ve temel güvenlik notlarını bu sekmede öğrenirsin. Buradaki içerikler yeni başlayanlar için kısa açıklamalar sunar.'],
-    ['learn','.hub-actions','Nereden başlayacağını seç','Öğrenmeye başla, ilk öğrenme konusunu açar. Kavram ara, eğitim içerikleri içinde arama yapacağın alana götürür.'],
-    ['learn','#edu-query','Kavram ve konu ara','Piyasa değeri, hacim veya likidite gibi bir kavram yaz. Konu düğmeleriyle içerikleri süzebilir, Tümü ile filtreyi kaldırabilirsin.'],
-    ['learn','.edu-route','Konuları sırayla öğren','Önce Şunu Oku kartlarından birine basınca o konunun açıklaması aynı bölümde açılır. Ardından sıradaki karta geçebilirsin.'],
-    ['learn','.edu-myth-grid','Yanılgıları fark et','Bu kartlar yaygın yanlış düşünceleri ve açıklamalarını yan yana verir. Örneğin düşük birim fiyat tek başına ucuzluk anlamına gelmez.'],
-    ['learn','[data-edu-disclosure="quiz-0"]','Kendini kontrol et','Kontrol sorusuna dokunduğunda kısa açıklama açılır. Cevabı okuyarak öğrendiğin kavramı pekiştirebilirsin.'],
-    ['solana-lab','#desktopnav button:last-child, #bottomnav button:last-child','Solana Lab','Bu sekmede Solana tokenlarını tarayabilir, yetkilerini karşılaştırabilir ve cüzdan karnesini inceleyebilirsin. Hackathon önizlemesi bu akışları örnek verilerle gösterir.'],
-    ['solana-lab','.lab-demo-banner','Örnek veri mi, canlı veri mi?','Demo modunda etiketli örnek senaryoları görürsün. Mainnet seçiliyken Canlı veriye geç düğmesi USDC ve BONK karşılaştırmasını gerçek kaynaklardan açar. Devnet, Solana’nın test ağıdır.'],
-    ['solana-lab','.lab-picker','Listeden token seç','Ad, sembol veya mint adresiyle arama yap. Seç ve analiz et düğmesi karneyi açar. Diğer tokenları ara, Jupiter kaynağında arama yapar.'],
-    ['solana-lab','#lab-form','Kendi mint adresini incele','Mint adresini bu alana yapıştır ve Analiz et düğmesine bas. Geçersiz adres girersen bir açıklama gösterilir. USDC ve BONK düğmeleri hazır örnekleri açar.'],
-    ['solana-lab','#lab-chain','Token yetkilerini oku','Üretme yetkisi yeni token basmaya, dondurma yetkisi belirli hesapların transferlerini durdurmaya izin verir. Canlı USDC–BONK tablosunda bu yetkileri, metadata durumunu ve sorgu zamanını yan yana oku. Explorer bağlantısı ilgili mint kaydını açar.'],
-    ['solana-lab','#lab-jury-market, #lab-pool','Piyasa hareketini anlamlandır','Piyasa ve token hesapları kartında USDC veya BONK’u seçerek havuz likiditesini, büyük token hesaplarının arz payını ve veri kapsamını incele. Tekli raporda hacim ve işlem sayıları da bulunur. Bir ölçüm alınamadığında Eksik veriyi yeniden sorgula seçeneğini kullanabilirsin.'],
-    ['solana-lab','#lab-risk','Risk karnesini yorumla','Yüksek puan daha fazla risk göstergesi demektir. Her kutuda ölçümün puana katkısı yazılıdır. Veri kapsamı eksikse kesin puan yerine olası aralık gösterilebilir.'],
-    ['solana-lab','#lab-analyst','Bulguları sade bir dille oku','Kural tabanlı açıklama düğmesi demo karnesindeki bulguları özetler. Canlı model yapılandırılmışsa AI açıklaması istenebilir. Bu açıklamalar yatırım tavsiyesi vermez.'],
-    ['solana-lab','#lab-portfolio','Portföy alanını kullan','Demo cüzdanı örnek portföyü gösterir. Canlı modda herkese açık bir Solana adresini girerek veya uyumlu bir cüzdan bağlayarak SOL ve token bakiyelerini inceleyebilirsin. Açık adresle sorgulama salt okunurdur.'],
-    ['solana-lab','.lab-report-actions','Raporu paylaş veya kaydet','Rapor bağlantısını kopyala, bu tokenın analiz bağlantısını alır. Yazdır / PDF olarak kaydet, tarayıcının yazdırma ekranını açar.'],
-    ['home','#home-guide-start','Hazırsın','Tur tamamlandı. Keşfet ekranındaki Nasıl kullanılır? düğmesiyle istediğin zaman yeniden başlayabilirsin. Şimdi coinleri incelemeye başlayabilirsin.']
+    ['home','#desktopnav [onclick="navigate(\'home\')"], #bottomnav [onclick="navigate(\'home\')"]'],
+    ['home','.intro'],
+    ['home','#searchinput'],
+    ['home','.searchrow>.btn'],
+    ['home','.filters'],
+    ['home','#rows'],
+    ['home','.home-catalog-more .btn'],
+    ['detail','.detailtitle'],
+    ['detail','.tabs'],
+    ['watch','[onclick="navigate(\'watch\')"]'],
+    ['compare','[onclick="navigate(\'compare\')"]'],
+    ['compare','.compare-catalog-pickers'],
+    ['learn','[onclick="navigate(\'learn\')"]'],
+    ['learn','.hub-actions'],
+    ['learn','#edu-query'],
+    ['learn','.edu-route'],
+    ['learn','.edu-myth-grid'],
+    ['learn','[data-edu-disclosure="quiz-0"]'],
+    ['solana-lab','#desktopnav button:last-child, #bottomnav button:last-child'],
+    ['solana-lab','.lab-demo-banner'],
+    ['solana-lab','.lab-picker'],
+    ['solana-lab','#lab-form'],
+    ['solana-lab','#lab-chain'],
+    ['solana-lab','#lab-jury-market, #lab-pool'],
+    ['solana-lab','#lab-risk'],
+    ['solana-lab','#lab-analyst'],
+    ['solana-lab','#lab-portfolio'],
+    ['solana-lab','.lab-report-actions'],
+    ['home','#home-guide-start']
   ];
+  const tourPack=()=>globalThis.MercekTourI18n[lang]??globalThis.MercekTourI18n.tr;
+
   let guideRun=0;
   // The legacy seen marker also included dismissals, so it cannot establish completion.
   const guideCompletedKey='mercek-coach-completed-v1';
@@ -1124,7 +1127,8 @@
     const run=++guideRun;
     document.querySelector('#mercek-coach-layer')?.remove();
     if(state.tour<0){closeGuide();return;}
-    const [route,selector,title,body]=guideSteps[state.tour];
+    const [route,selector]=guideSteps[state.tour];
+    const pack=tourPack();const [title,body]=pack.steps[state.tour];
     if(view!==route){
       if(route==='detail'){const coin=coins.find(item=>item.id===selected)||coins[0];if(coin)openCoin(coin.id);}
       else {
@@ -1142,7 +1146,7 @@
     coachTarget?.scrollIntoView({behavior:'instant',block:'center'});
     const layer=document.createElement('div');layer.id='mercek-coach-layer';
     const last=state.tour===guideSteps.length-1;
-    layer.innerHTML=`<div class="coach-shield"></div><div id="mercek-coach-spot" aria-hidden="true"></div><section id="mercek-coach" role="dialog" aria-modal="true" aria-labelledby="coach-title" tabindex="-1"><p class="coach-progress">Birlikte keşfedelim · ${state.tour+1}/${guideSteps.length}</p><h2 id="coach-title">${title}</h2><p>${body}</p><div class="coach-controls"><button class="btn" data-guide="close">Şimdilik kapat</button><button class="btn" data-guide="back" ${state.tour===0?'disabled':''}>Geri</button><button class="btn primary" data-guide="next">${last?'Tamam':'Devam et'}</button></div></section>`;
+    layer.innerHTML=`<div class="coach-shield"></div><div id="mercek-coach-spot" aria-hidden="true"></div><section id="mercek-coach" role="dialog" aria-modal="true" aria-labelledby="coach-title" tabindex="-1"><p class="coach-progress">${pack.coach.progress.replace('{n}',state.tour+1).replace('{total}',guideSteps.length)}</p><h2 id="coach-title">${title}</h2><p>${body}</p><div class="coach-controls"><button class="btn" data-guide="close">${pack.coach.close}</button><button class="btn" data-guide="back" ${state.tour===0?'disabled':''}>${pack.coach.back}</button><button class="btn primary" data-guide="next">${last?pack.coach.done:pack.coach.next}</button></div></section>`;
     layer.addEventListener('click',event=>{
       const action=event.target.closest('button')?.dataset.guide;
       if(!action)return;
@@ -1209,6 +1213,7 @@
   const beforeNav=nav;
   nav=function(){
     beforeNav();
+    document.querySelector('meta[name="description"]')?.setAttribute('content',tourPack().meta);
     for(const menu of document.querySelectorAll('#desktopnav,#bottomnav')){
       const tab=document.createElement('button');
       tab.type='button';tab.textContent='Solana Lab';
@@ -1225,10 +1230,11 @@
     beforeRender();
     if(view==='home'&&!document.body.classList.contains('onboarding')){
       const welcome=document.createElement('div');welcome.className='home-guide-entry';
-      welcome.innerHTML='<span>Mercek’i adım adım tanı.</span><button id="home-guide-start" type="button" class="btn">Nasıl kullanılır?</button>';
+      const pack=tourPack();
+      welcome.innerHTML=`<span>${pack.welcome}</span><button id="home-guide-start" type="button" class="btn">${pack.how}</button>`;
       welcome.querySelector('button').addEventListener('click',()=>startGuide());
       const preview=document.createElement('a');
-      preview.className='btn';preview.href=previewLink;preview.textContent='Hackathon önizlemesini aç';
+      preview.className='btn';preview.href=previewLink;preview.textContent=tourPack().preview;
       preview.addEventListener('click',event=>{event.preventDefault();location.hash=previewLink.split('#')[1];location.reload();});
       welcome.append(preview);
       const intro=document.querySelector('#app .intro');if(intro)intro.after(welcome);else document.querySelector('#app').prepend(welcome);
@@ -1243,7 +1249,7 @@
         link.textContent=w('jury');
         link.addEventListener('click',event=>{event.preventDefault();location.hash=juryLink.split('#')[1];location.reload();});
         const preview=document.createElement('a');
-        preview.className='lab-jury-entry';preview.href=previewLink;preview.textContent='Hackathon önizlemesini aç';
+        preview.className='lab-jury-entry';preview.href=previewLink;preview.textContent=tourPack().preview;
         preview.addEventListener('click',event=>{event.preventDefault();location.hash=previewLink.split('#')[1];location.reload();});
         guest.after(preview,link);
       }
