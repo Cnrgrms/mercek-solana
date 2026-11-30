@@ -118,3 +118,10 @@ test('the jury preview and the Learning Center follow the app language and keep 
   assert.equal(education.en.hub.h1,'Learn crypto step by step.');
   assert.match(readFileSync('public/education.js','utf8'),/MercekEducationI18n\[lang\]/);
 });
+
+test('the about dialog is filled in the active language instead of keeping its static Turkish HTML',()=>{
+  const app=readFileSync('public/app.js','utf8');
+  assert.match(app,/function fillInfo\(\)/);
+  assert.match(app,/document\.documentElement\.lang=lang;fillInfo\(\);/);
+  assert.match(app,/function showInfo\(\)\{fillInfo\(\);/);
+});
