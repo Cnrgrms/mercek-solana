@@ -1210,6 +1210,15 @@
 
   const walletLanding=directWallet||location.hash.startsWith('#solana-lab?')&&routes.get('panel')==='wallet';
   const sharedLabReport=location.hash.startsWith('#solana-lab?')&&Boolean(state.mint);
+  // A language change while the tour is open rebuilds the open step in the new language, on the same step.
+  const renderBeforeTourLang=render;
+  let tourLanguage=lang;
+  render=function(){
+    renderBeforeTourLang.apply(this,arguments);
+    const changed=tourLanguage!==lang;
+    tourLanguage=lang;
+    if(changed&&state.tour>=0)showGuide();
+  };
   const beforeNav=nav;
   nav=function(){
     beforeNav();

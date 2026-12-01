@@ -125,3 +125,16 @@ test('the about dialog is filled in the active language instead of keeping its s
   assert.match(app,/document\.documentElement\.lang=lang;fillInfo\(\);/);
   assert.match(app,/function showInfo\(\)\{fillInfo\(\);/);
 });
+
+test('index.html carries no hard-coded Turkish and the open tour follows language changes',()=>{
+  const html=readFileSync('public/index.html','utf8');
+  assert.equal(/[ğĞşŞıİ]/.test(html),false);
+  assert.match(html,/<dialog id="info"><\/dialog>/);
+  const lab=readFileSync('public/solana-lab.js','utf8');
+  assert.match(lab,/tourLanguage!==lang/);
+  assert.match(lab,/if\(changed&&state\.tour>=0\)showGuide\(\)/);
+});
+
+test('a language change hides a toast that was written in the previous language',()=>{
+  assert.match(readFileSync('public/app.js','utf8'),/l\.onchange=e=>\{lang=e\.target\.value;safeSet\('mercek-lang',lang\);clearTimeout\(toastTimer\);\$\('#toast'\)\.hidden=true;\$\('#toast'\)\.textContent='';render\(\)\}/);
+});
