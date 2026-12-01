@@ -24,3 +24,7 @@ test('the token report has Overview, Market, Security, On-chain and Actions tabs
   assert.match(source,/repaintReport=function\(\)\{repaintBeforeTabs\.apply\(this,arguments\);applyReportTabs\(\);\}/);
   assert.match(readFileSync('public/solana-lab.css','utf8'),/@media print\{\.lab-tabs\{display:none!important;\}\.lab-report section\[hidden\]\{display:block!important;\}\}/);
 });
+
+test('Solana Lab opens in live mode unless a demo link asks for the demo',()=>{
+  assert.match(readFileSync('public/solana-lab.js','utf8'),/state\.demo=routes\.get\('mode'\)==='demo';/);
+});

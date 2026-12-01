@@ -237,7 +237,7 @@
   const previewLink='/#solana-lab?mode=demo&view=preview';
   const previewLanding=routes.get('view')==='preview'&&location.hash.startsWith('#solana-lab?');
   if(routes.get('network')==='devnet')state.network='devnet';
-  state.demo=routes.get('mode')!=='live';
+  state.demo=routes.get('mode')==='demo';
   state.mint=routes.get('mint')?.slice(0,44)||'';
   const comparison={active:false,entries:new Map(),run:0,message:'',marketMint:juryTokens[0].mint};
   const canCompare=()=>!state.demo&&state.network==='mainnet';
