@@ -95,6 +95,8 @@
     walletLookup:['Bakiyeyi sorgula','Look up balance'],
     walletClear:['Sorguyu kapat','Close lookup'],
     walletInstall:['Phantom’u edin','Get Phantom'],
+    tabsLabel:['Rapor bölümleri','Report sections'], tabAll:['Tümü','All'], tabOverview:['Genel Bakış','Overview'], tabMarket:['Piyasa','Market'], tabSecurity:['Güvenlik','Security'], tabOnchain:['Zincir üstü','On-chain'], tabActions:['Aksiyonlar','Actions'],
+    diagTitle:['Cüzdan tanılama','Wallet diagnostics'], diagSecure:['Güvenli bağlantı (HTTPS)','Secure connection (HTTPS)'], diagTopLevel:['Doğrudan tarayıcı sekmesinde açık','Opened directly in a browser tab'], diagStandard:['Wallet Standard ile bulunan cüzdanlar','Wallets found through Wallet Standard'], diagPhantom:['Phantom uzantısı sayfaya erişiyor','Phantom extension can reach the page'], diagYes:['Evet','Yes'], diagNo:['Hayır','No'], diagNone:['Bulunamadı','None found'], diagFrameWarn:['Sayfa bir çerçeve içinde açıldı. Cüzdan uzantıları gömülü sayfalara çoğu zaman erişemez. Mercek’i doğrudan tarayıcı sekmesinde aç.','This page is inside a frame. Wallet extensions often cannot reach embedded pages. Open Mercek directly in a browser tab.'], diagNote:['Bu bilgiler yalnızca tarayıcının durumunu gösterir. Özel anahtar veya kurtarma kelimesi gösterilmez ve istenmez.','This only shows the state of the browser. A private key or recovery phrase is never shown or requested.'],
     walletLiveAction:['Canlı cüzdana geç','Switch to live wallet'],
     walletSetup:['Bilgisayarda cüzdan uzantını etkinleştir. Telefonda bu ekranı Phantom içinden açıp bağlantıyı onayla. Herkese açık bir adresle de bakiye sorgulayabilirsin.','Enable your wallet extension on desktop. On mobile, open this page in Phantom and approve the connection. You can also look up a public address.'],
     invalid_search:['Arama için en az iki karakter yaz.','Enter at least two characters.'],
@@ -702,6 +704,17 @@
   function phantomBrowse(target){
     return 'https://phantom.com/ul/browse/'+encodeURIComponent(target)+'?'+new URLSearchParams({ref:location.origin});
   }
+  function walletDiagnostics(choices,phantomFound) {
+    const yes=value=>w(value?'diagYes':'diagNo');
+    const framed=(()=>{try{return window.self!==window.top;}catch{return true;}})();
+    const names=choices.length?choices.map(item=>h(item.name)).join(', '):w('diagNone');
+    return `<details class="lab-wallet-diagnostics"><summary>${w('diagTitle')}</summary>
+      <ul><li>${w('diagSecure')}: ${yes(window.isSecureContext)}</li>
+      <li>${w('diagTopLevel')}: ${yes(!framed)}</li>
+      <li>${w('diagStandard')}: ${names}</li>
+      <li>${w('diagPhantom')}: ${yes(phantomFound)}</li></ul>
+      ${framed?`<p class="lab-notice">${w('diagFrameWarn')}</p>`:''}<p>${w('diagNote')}</p></details>`;
+  }
   function walletConnectionControls(){
     const target=walletAppUrl();
     const phantom=phantomProvider();
@@ -725,7 +738,7 @@
         <button class="btn" type="button" data-lab-action="copy-wallet-link">${w('copyLink')}</button></div>
         <p id="lab-phantom-copy-status" role="status"></p>
       </details>`;
-    return `${phantomButton||connect?`<div class="lab-actions">${phantomButton}${connect?select+connect:''}</div>`:''}${mobile}`;
+    return `${phantomButton||connect?`<div class="lab-actions">${phantomButton}${connect?select+connect:''}</div>`:''}${mobile}${walletDiagnostics(choices,!!phantom)}`;
   }
   function refreshWalletControls() {
     const root=document.querySelector('#lab-phantom-controls');
@@ -1219,6 +1232,25 @@
     tourLanguage=lang;
     if(changed&&state.tour>=0)showGuide();
   };
+  const reportTabs=[['all',null],['overview',['lab-findings','lab-risk']],['market',['lab-market','lab-jupiter','lab-pool']],['security',['lab-risk','lab-ownership']],['onchain',['lab-chain','lab-findings','lab-ownership']],['actions',['lab-analyst']]];
+  const applyReportTabs=()=>{
+    const article=document.querySelector('.lab-report');
+    if(!article)return;
+    if(!reportTabs.some(([id])=>id===state.reportTab))state.reportTab='all';
+    article.querySelector('.lab-tabs')?.remove();
+    const bar=document.createElement('div');
+    bar.className='lab-tabs';bar.setAttribute('role','group');bar.setAttribute('aria-label',w('tabsLabel'));
+    bar.innerHTML=reportTabs.map(([id])=>`<button type="button" class="btn${id===state.reportTab?' primary':''}" data-report-tab="${id}" aria-pressed="${id===state.reportTab}">${w(id==='all'?'tabAll':'tab'+id[0].toUpperCase()+id.slice(1))}</button>`).join('');
+    article.querySelector('.lab-report-head').after(bar);
+    const visible=reportTabs.find(([id])=>id===state.reportTab)[1];
+    for(const node of article.querySelectorAll('section.lab-card'))node.hidden=!!visible&&!visible.includes(node.id);
+    bar.onclick=event=>{
+      const id=event.target.closest('[data-report-tab]')?.dataset.reportTab;
+      if(id){state.reportTab=id;applyReportTabs();}
+    };
+  };
+  const repaintBeforeTabs=repaintReport;
+  repaintReport=function(){repaintBeforeTabs.apply(this,arguments);applyReportTabs();};
   const beforeNav=nav;
   nav=function(){
     beforeNav();
