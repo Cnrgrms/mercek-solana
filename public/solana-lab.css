@@ -118,3 +118,4 @@
 .lab-jury-holdings{max-height:26rem;overflow:auto}
 .lab-jury-holdings table{width:100%;border-collapse:collapse}
 .lab-jury-holdings td,.lab-jury-holdings th{padding:.32rem .2rem;text-align:start;border-bottom:1px solid var(--line)}
+.lab-wallet-diagnostics{margin-top:10px;font-size:.9rem;color:var(--muted)}.lab-wallet-diagnostics summary{cursor:pointer}.lab-wallet-diagnostics ul{margin:8px 0;padding-left:18px}
