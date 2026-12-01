@@ -16,3 +16,11 @@ test('wallet diagnostics show browser state only and warn when framed',()=>{
   const block=source.slice(source.indexOf('function walletDiagnostics('),source.indexOf('function walletConnectionControls'));
   assert.equal(/privateKey|secretKey|mnemonic|seed/i.test(block.replace(/Özel anahtar|private key|recovery/gi,'')),false);
 });
+
+test('the token report has Overview, Market, Security, On-chain and Actions tabs that keep "All" as the default',()=>{
+  const source=readFileSync('public/solana-lab.js','utf8');
+  assert.match(source,/const reportTabs=\[\['all',null\],\['overview'/);
+  for(const id of ['market','security','onchain','actions'])assert.match(source,new RegExp("\\['"+id+"',\\["));
+  assert.match(source,/repaintReport=function\(\)\{repaintBeforeTabs\.apply\(this,arguments\);applyReportTabs\(\);\}/);
+  assert.match(readFileSync('public/solana-lab.css','utf8'),/@media print\{\.lab-tabs\{display:none!important;\}\.lab-report section\[hidden\]\{display:block!important;\}\}/);
+});

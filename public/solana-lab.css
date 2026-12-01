@@ -119,3 +119,6 @@
 .lab-jury-holdings table{width:100%;border-collapse:collapse}
 .lab-jury-holdings td,.lab-jury-holdings th{padding:.32rem .2rem;text-align:start;border-bottom:1px solid var(--line)}
 .lab-wallet-diagnostics{margin-top:10px;font-size:.9rem;color:var(--muted)}.lab-wallet-diagnostics summary{cursor:pointer}.lab-wallet-diagnostics ul{margin:8px 0;padding-left:18px}
+.lab-tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin-block:.75rem;}
+@media print{.lab-tabs{display:none!important;}.lab-report section[hidden]{display:block!important;}}
+.lab-card[hidden]{display:none!important;}
