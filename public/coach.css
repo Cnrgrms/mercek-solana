@@ -7,3 +7,4 @@
 @media print{#mercek-coach-layer,.home-guide-entry{display:none!important}}
 .lab-metric-retry{margin-block:10px}
 .lab-metric-retry [role="status"]{margin-block:6px}
+@media(max-width:560px){.home-guide-entry{flex-wrap:wrap}.home-guide-entry>span{flex:1 1 100%;min-width:0}.home-guide-entry .btn{max-width:100%;white-space:normal;text-align:center}}
